@@ -134,6 +134,10 @@ namespace Plandex.Api.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<int?>("CreatedByUserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("created_by_user_id");
+
                     b.Property<string>("Description")
                         .HasColumnType("text")
                         .HasColumnName("description");
@@ -158,6 +162,9 @@ namespace Plandex.Api.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_cards");
+
+                    b.HasIndex("CreatedByUserId")
+                        .HasDatabaseName("ix_cards_created_by_user_id");
 
                     b.HasIndex("ListId", "Position")
                         .HasDatabaseName("ix_cards_list_id_position");
@@ -476,12 +483,20 @@ namespace Plandex.Api.Migrations
 
             modelBuilder.Entity("Plandex.Api.Models.Card", b =>
                 {
+                    b.HasOne("Plandex.Api.Models.User", "CreatedBy")
+                        .WithMany("CreatedCards")
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_cards_users_created_by_user_id");
+
                     b.HasOne("Plandex.Api.Models.BoardList", "List")
                         .WithMany("Cards")
                         .HasForeignKey("ListId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_cards_lists_list_id");
+
+                    b.Navigation("CreatedBy");
 
                     b.Navigation("List");
                 });
@@ -639,6 +654,8 @@ namespace Plandex.Api.Migrations
                     b.Navigation("Boards");
 
                     b.Navigation("CardAssignments");
+
+                    b.Navigation("CreatedCards");
 
                     b.Navigation("RefreshTokens");
 
