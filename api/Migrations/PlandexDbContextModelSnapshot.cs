@@ -90,6 +90,33 @@ namespace Plandex.Api.Migrations
                     b.ToTable("lists", (string)null);
                 });
 
+            modelBuilder.Entity("Plandex.Api.Models.BoardMember", b =>
+                {
+                    b.Property<int>("BoardId")
+                        .HasColumnType("integer")
+                        .HasColumnName("board_id");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateTime>("AddedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("added_at");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("integer")
+                        .HasColumnName("role");
+
+                    b.HasKey("BoardId", "UserId")
+                        .HasName("pk_board_members");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_board_members_user_id");
+
+                    b.ToTable("board_members", (string)null);
+                });
+
             modelBuilder.Entity("Plandex.Api.Models.Card", b =>
                 {
                     b.Property<int>("Id")
@@ -136,6 +163,29 @@ namespace Plandex.Api.Migrations
                         .HasDatabaseName("ix_cards_list_id_position");
 
                     b.ToTable("cards", (string)null);
+                });
+
+            modelBuilder.Entity("Plandex.Api.Models.CardAssignee", b =>
+                {
+                    b.Property<int>("CardId")
+                        .HasColumnType("integer")
+                        .HasColumnName("card_id");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateTime>("AssignedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("assigned_at");
+
+                    b.HasKey("CardId", "UserId")
+                        .HasName("pk_card_assignees");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_card_assignees_user_id");
+
+                    b.ToTable("card_assignees", (string)null);
                 });
 
             modelBuilder.Entity("Plandex.Api.Models.CardLabel", b =>
@@ -403,6 +453,27 @@ namespace Plandex.Api.Migrations
                     b.Navigation("Board");
                 });
 
+            modelBuilder.Entity("Plandex.Api.Models.BoardMember", b =>
+                {
+                    b.HasOne("Plandex.Api.Models.Board", "Board")
+                        .WithMany("Members")
+                        .HasForeignKey("BoardId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_board_members_boards_board_id");
+
+                    b.HasOne("Plandex.Api.Models.User", "User")
+                        .WithMany("BoardMemberships")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_board_members_users_user_id");
+
+                    b.Navigation("Board");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Plandex.Api.Models.Card", b =>
                 {
                     b.HasOne("Plandex.Api.Models.BoardList", "List")
@@ -413,6 +484,27 @@ namespace Plandex.Api.Migrations
                         .HasConstraintName("fk_cards_lists_list_id");
 
                     b.Navigation("List");
+                });
+
+            modelBuilder.Entity("Plandex.Api.Models.CardAssignee", b =>
+                {
+                    b.HasOne("Plandex.Api.Models.Card", "Card")
+                        .WithMany("Assignees")
+                        .HasForeignKey("CardId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_card_assignees_cards_card_id");
+
+                    b.HasOne("Plandex.Api.Models.User", "User")
+                        .WithMany("CardAssignments")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_card_assignees_users_user_id");
+
+                    b.Navigation("Card");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Plandex.Api.Models.CardLabel", b =>
@@ -510,6 +602,8 @@ namespace Plandex.Api.Migrations
                     b.Navigation("Labels");
 
                     b.Navigation("Lists");
+
+                    b.Navigation("Members");
                 });
 
             modelBuilder.Entity("Plandex.Api.Models.BoardList", b =>
@@ -519,6 +613,8 @@ namespace Plandex.Api.Migrations
 
             modelBuilder.Entity("Plandex.Api.Models.Card", b =>
                 {
+                    b.Navigation("Assignees");
+
                     b.Navigation("CardLabels");
 
                     b.Navigation("Checklists");
@@ -538,7 +634,11 @@ namespace Plandex.Api.Migrations
 
             modelBuilder.Entity("Plandex.Api.Models.User", b =>
                 {
+                    b.Navigation("BoardMemberships");
+
                     b.Navigation("Boards");
+
+                    b.Navigation("CardAssignments");
 
                     b.Navigation("RefreshTokens");
 
