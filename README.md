@@ -52,8 +52,13 @@ ng serve
 Open http://localhost:4200
 
 Dev secrets for the API (connection string + JWT secret) live in
-`api/appsettings.Development.json` and are **for local dev only** — never use
-those values in production.
+`api/appsettings.Development.json`, which is gitignored. Create it from the example
+and use the same Postgres password as in `.env`:
+
+```bash
+cp .env.example .env
+cp api/appsettings.Development.example.json api/appsettings.Development.json
+```
 
 ---
 
